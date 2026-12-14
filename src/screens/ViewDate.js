@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { FlatList, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useWeather } from "../context/WeatherContext";
 import { useEffect } from "react";
@@ -23,16 +23,39 @@ export default function ViewDate() {
 			return entry.time.getUTCDate() == dateProcessed.getUTCDate() &&
 				entry.time.getUTCMonth() == dateProcessed.getUTCMonth();
 		})}
+		ItemSeparatorComponent={() => <View style={{ height: 5 }} />}
 		renderItem={({ item, index }) => {
-			return <View>
+			return <View style={styles.viewEntry}>
 				<TouchableOpacity onPress={() => {
 					navigation.navigate("ViewDetailed", weather[index]);
 				}}>
-					<Text>{item.time.toDateString()}</Text>
-					<Text>{item.temperature}°C</Text>
+					<Text style={styles.txtTemperature}>{item.temperature}°C</Text>
+					<Text style={styles.txtDate}>{item.time.toLocaleString("en-US")}</Text>
 				</TouchableOpacity>
 			</View>
 		}} 
 		/>
 	</SafeAreaView>
 }
+
+const styles = StyleSheet.create({
+	viewEntry: {
+		borderColor: "#0099ff",
+		backgroundColor: "#0099ff",
+		borderRadius: 5,
+		borderWidth: 5,
+
+		width: "95%",
+		left: "2.5%"
+	},
+	txtDate: {
+		fontSize: 15,
+		color: "white",
+		textAlign: "center"
+	},
+	txtTemperature: {
+		fontSize: 20,
+		color: "white",
+		textAlign: "center"
+	}
+});
