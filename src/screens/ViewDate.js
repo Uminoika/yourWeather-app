@@ -23,12 +23,13 @@ export default function ViewDate() {
 			return entry.time.getUTCDate() == dateProcessed.getUTCDate() &&
 				entry.time.getUTCMonth() == dateProcessed.getUTCMonth();
 		})}
-		renderItem={({ index }) => {
-			return <View>					
+		renderItem={({ item, index }) => {
+			return <View>
 				<TouchableOpacity onPress={() => {
 					navigation.navigate("ViewDetailed", weather[index]);
 				}}>
-					<Text>{weather[index].temperature}</Text>
+					<Text>{item.time.toDateString()}</Text>
+					<Text>{item.temperature}°C</Text>
 				</TouchableOpacity>
 			</View>
 		}} 
