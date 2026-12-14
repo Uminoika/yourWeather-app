@@ -4,8 +4,8 @@ import WeatherEntry from "../structs/WeatherEntry";
 
 const WeatherContext = createContext(null);
 
-export function WeatherProvider({children}) {
-	const [ weather, setWeather ] = useState();
+export function WeatherProvider({ children }) {
+	const [weather, setWeather] = useState();
 
 	const fetchWeather = () => {
 		axios.get(
@@ -27,15 +27,23 @@ export function WeatherProvider({children}) {
 				wind_speed_10m
 			} = res.data["hourly"];
 
-			for(let idx = 0; idx < apparent_temperature.length; idx++) {
-				WeatherEntries[WeatherEntries.length] = new WeatherEntry(
-					new Date(time[idx]),
-					temperature_2m[idx],
-					apparent_temperature[idx],
-					rain[idx],
-					relative_humidity_2m[idx],
-					wind_speed_10m[idx],
-					wind_direction_10m[idx]
+			//"Temperature must be a number temp fix"
+			for (let idx = 0; idx < apparent_temperature.length; idx++) {
+				const temp = temperature_2m[idx];
+				if (typeof temp !== "number" || Number.isNaN(temp)) {
+					continue;
+				}
+
+				WeatherEntries.push(
+					new WeatherEntry(
+						new Date(time[idx]),
+						temp,
+						typeof apparent_temperature[idx] === "number" ? apparent_temperature[idx] : temp,
+						typeof rain[idx] === "number" ? rain[idx] : 0,
+						typeof relative_humidity_2m[idx] === "number" ? relative_humidity_2m[idx] : 0,
+						typeof wind_speed_10m[idx] === "number" ? wind_speed_10m[idx] : 0,
+						typeof wind_direction_10m[idx] === "number" ? wind_direction_10m[idx] : 0
+					)
 				);
 			}
 
