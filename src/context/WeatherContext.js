@@ -5,7 +5,7 @@ import WeatherEntry from "../structs/WeatherEntry";
 const WeatherContext = createContext(null);
 
 export function WeatherProvider({children}) {
-	const [ weather, setWeather ] = useState();
+	const [ weather, setWeather ] = useState([]);
 
 	const fetchWeather = () => {
 		axios.get(
