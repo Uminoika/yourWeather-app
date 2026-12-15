@@ -1,59 +1,23 @@
 import { useNavigation } from "@react-navigation/native";
-import { Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { Text, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useWeather } from "../context/WeatherContext";
+import { useEffect } from "react";
 
 export default function Home() {
 	const navigation = useNavigation();
 
-	return (
-		<SafeAreaView edges={["bottom", "left", "right"]} style={styles.container} >
-			<TouchableOpacity style={styles.weatherButton} onPress={() => {
-					navigation.navigate("ViewLong");
-			}}>
-				<Text style={styles.weatherButtonText}>Show Forecast</Text>
-			</TouchableOpacity>
+	const { weather, fetchWeather } = useWeather();
 
-			<TouchableOpacity
-				style={styles.pongButton}
-				onPress={() => {
-					navigation.navigate("WallPong");
-				}}
-			>
-				<Text style={styles.pongButtonText}>Wall Pong</Text>
-			</TouchableOpacity>
-		</SafeAreaView>
-	);
+	useEffect(() => {
+		fetchWeather();
+	}, []);
+
+	return <SafeAreaView edges={[ "bottom", "left", "right" ]}>
+		<TouchableOpacity onPress={() => {
+			navigation.navigate("ViewDate", { date: new Date().toDateString() });
+		}}>
+			<Text>Show Forecast</Text>
+		</TouchableOpacity>
+	</SafeAreaView>
 }
-
-//Play my new game flying gorilla on the app store, flying gorilla play it on the appstore.
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		padding: 16,
-	},
-	weatherButton: {
-		paddingHorizontal: 20,
-		paddingVertical: 12,
-		borderRadius: 8,
-		backgroundColor: "#2563eb",
-	},
-	weatherButtonText: {
-		color: "#ffffff",
-		fontSize: 16,
-		fontWeight: "600",
-	},
-	pongButton: {
-		position: "absolute",
-		bottom: 24,
-		right: 24,
-		paddingHorizontal: 18,
-		paddingVertical: 12,
-		borderRadius: 999,
-		backgroundColor: "#0f172a",
-	},
-	pongButtonText: {
-		color: "#38bdf8",
-		fontSize: 14,
-		fontWeight: "700",
-	},
-});
