@@ -1,5 +1,3 @@
-
-
 export default class WeatherEntry {
 	#time = null;
 	#temperature = 0;
@@ -10,13 +8,27 @@ export default class WeatherEntry {
 	#windDirection = 0;
 
 	constructor(time, temperature, apparentTemperature, rain, humidity, windSpeed, windDir) {
-		if(typeof(time) !== "object" || !(time instanceof Date)) throw new TypeError("time must be an instanceof Date");
-		if(typeof(temperature) !== "number") throw new TypeError("temperature must be a number");
-		if(typeof(apparentTemperature) !== "number") throw new TypeError("apparentTemperature must be a number");
-		if(typeof(rain) !== "number") throw new TypeError("rain must be a number");
-		if(typeof(humidity) !== "number") throw new TypeError("humidity must be a number");
-		if(typeof(windSpeed) !== "number") throw new TypeError("windSpeed must be a number");
-		if(typeof(windDir) !== "number") throw new TypeError("windDir must be a number");
+		if (!(time instanceof Date) || Number.isNaN(time.getTime())) {
+			throw new TypeError("time must be a valid Date");
+		}
+		if (typeof temperature !== "number" || Number.isNaN(temperature)) {
+			throw new TypeError("temperature must be a number");
+		}
+		if (typeof apparentTemperature !== "number" || Number.isNaN(apparentTemperature)) {
+			throw new TypeError("apparentTemperature must be a number");
+		}
+		if (typeof rain !== "number" || Number.isNaN(rain)) {
+			throw new TypeError("rain must be a number");
+		}
+		if (typeof humidity !== "number" || Number.isNaN(humidity)) {
+			throw new TypeError("humidity must be a number");
+		}
+		if (typeof windSpeed !== "number" || Number.isNaN(windSpeed)) {
+			throw new TypeError("windSpeed must be a number");
+		}
+		if (typeof windDir !== "number" || Number.isNaN(windDir)) {
+			throw new TypeError("windDir must be a number");
+		}
 
 		this.#time = time;
 		this.#temperature = temperature;
@@ -34,4 +46,16 @@ export default class WeatherEntry {
 	get humidity() { return this.#humidity; }
 	get windSpeed() { return this.#windSpeed; }
 	get windDirection() { return this.#windDirection; }
+
+	toPlain() {
+		return {
+			time: this.#time.toISOString(),
+			temperature: this.#temperature,
+			apparentTemperature: this.#apparentTemperature,
+			rain: this.#rain,
+			humidity: this.#humidity,
+			windSpeed: this.#windSpeed,
+			windDirection: this.#windDirection,
+		};
+	}
 }

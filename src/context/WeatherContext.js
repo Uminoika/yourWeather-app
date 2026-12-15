@@ -4,50 +4,115 @@ import WeatherEntry from "../structs/WeatherEntry";
 
 const WeatherContext = createContext(null);
 
-export function WeatherProvider({children}) {
-	const [ weather, setWeather ] = useState([]);
+export const CALGARY_LOCATION = {
+	name: "Calgary, AB",
+	latitude: 51.0478,
+	longitude: -114.069,
+};
 
-	const fetchWeather = () => {
-		axios.get(
-			"https://api.open-meteo.com/v1/forecast" +
-			"?latitude=52.52" +
-			"&longitude=13.41" +
-			"&hourly=temperature_2m,rain,relative_humidity_2m,apparent_temperature,wind_direction_10m,wind_speed_10m" +
-			"&forecast_days=16"
-		).then(res => {
-			const WeatherEntries = [];
+export function WeatherProvider({ children }) {
+	const [weather, setWeather] = useState([]);
+	const [currentWeather, setCurrentWeather] = useState(null);
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState(null);
 
-			const {
-				apparent_temperature,
-				rain,
-				relative_humidity_2m,
-				temperature_2m,
-				time,
-				wind_direction_10m,
-				wind_speed_10m
-			} = res.data["hourly"];
+	const fetchWeather = async (
+		latitude = CALGARY_LOCATION.latitude,
+		longitude = CALGARY_LOCATION.longitude
+	) => {
+		setLoading(true);
+		setError(null);
 
-			for(let idx = 0; idx < apparent_temperature.length; idx++) {
-				WeatherEntries[WeatherEntries.length] = new WeatherEntry(
-					new Date(time[idx]),
-					temperature_2m[idx],
-					apparent_temperature[idx],
-					rain[idx],
-					relative_humidity_2m[idx],
-					wind_speed_10m[idx],
-					wind_direction_10m[idx]
+		try {
+			const res = await axios.get("https://api.open-meteo.com/v1/forecast", {
+				params: {
+					latitude,
+					longitude,
+					timezone: "America/Edmonton",
+					forecast_days: 7,
+					current:
+						"temperature_2m,apparent_temperature,rain,relative_humidity_2m,wind_speed_10m,wind_direction_10m",
+					hourly:
+						"temperature_2m,rain,relative_humidity_2m,apparent_temperature,wind_direction_10m,wind_speed_10m",
+				},
+			});
+
+			const curr = res.data?.current;
+			if (curr && typeof curr.temperature_2m === "number") {
+				setCurrentWeather(
+					new WeatherEntry(
+						new Date(curr.time),
+						curr.temperature_2m,
+						typeof curr.apparent_temperature === "number"
+							? curr.apparent_temperature
+							: curr.temperature_2m,
+						typeof curr.rain === "number" ? curr.rain : 0,
+						typeof curr.relative_humidity_2m === "number" ? curr.relative_humidity_2m : 0,
+						typeof curr.wind_speed_10m === "number" ? curr.wind_speed_10m : 0,
+						typeof curr.wind_direction_10m === "number" ? curr.wind_direction_10m : 0
+					)
 				);
 			}
 
-			setWeather(WeatherEntries);
-		}).catch(err => {
+			const hourly = res.data?.hourly;
+			if (!hourly?.time?.length || !hourly?.temperature_2m?.length) {
+				setWeather([]);
+				return [];
+			}
+
+			const entries = [];
+			for (let idx = 0; idx < hourly.time.length; idx++) {
+				const temp = hourly.temperature_2m[idx];
+				if (typeof temp !== "number" || Number.isNaN(temp)) {
+					continue;
+				}
+
+				entries.push(
+					new WeatherEntry(
+						new Date(hourly.time[idx]),
+						temp,
+						typeof hourly.apparent_temperature?.[idx] === "number"
+							? hourly.apparent_temperature[idx]
+							: temp,
+						typeof hourly.rain?.[idx] === "number" ? hourly.rain[idx] : 0,
+						typeof hourly.relative_humidity_2m?.[idx] === "number"
+							? hourly.relative_humidity_2m[idx]
+							: 0,
+						typeof hourly.wind_speed_10m?.[idx] === "number"
+							? hourly.wind_speed_10m[idx]
+							: 0,
+						typeof hourly.wind_direction_10m?.[idx] === "number"
+							? hourly.wind_direction_10m[idx]
+							: 0
+					)
+				);
+			}
+
+			setWeather(entries);
+			return entries;
+		} catch (err) {
 			console.error(err);
-		})
+			setError(err);
+			return [];
+		} finally {
+			setLoading(false);
+		}
 	};
 
-	return <WeatherContext value={{ weather, fetchWeather }}>
-		{children}
-	</WeatherContext>
+	return (
+		<WeatherContext
+			value={{
+				location: CALGARY_LOCATION,
+				weather,
+				currentWeather,
+				loading,
+				error,
+				fetchWeather,
+			}}
+		>
+			{children}
+		</WeatherContext>
+	);
 }
 
 export function useWeather() {
